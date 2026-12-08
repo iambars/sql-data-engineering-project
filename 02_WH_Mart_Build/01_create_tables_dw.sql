@@ -1,0 +1,1 @@
+-- Star Schema Tables for Data Warehouse
