@@ -1,5 +1,6 @@
--- Star Schema Tables for Data Warehouse
+-- Step 1: Running this will create star schema tables (Data Warehouse)
 
+-- Drop existing tables if they exist (for idempotency)
 DROP TABLE IF EXISTS skills_job_dim;
 DROP TABLE IF EXISTS job_postings_fact;
 DROP TABLE IF EXISTS skills_dim;
@@ -51,4 +52,4 @@ CREATE TABLE skills_job_dim (
     FOREIGN KEY (job_id) REFERENCES job_postings_fact(job_id)
 );
 
-SHOW TABLES;
+SHOW ALL TABLES;
