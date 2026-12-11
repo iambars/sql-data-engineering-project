@@ -1,16 +1,19 @@
 -- Step 2: Running this loads data from the CSV files into the star schema tables (Data Warehouse) created on step 1
 
+SELECT '=== Loading Data into company_dim ===' AS info;
 INSERT INTO company_dim (company_id, name, link, link_google, thumbnail)
 SELECT company_id, name, link, link_google, thumbnail
 FROM read_csv('https://storage.googleapis.com/sql_de/company_dim.csv', 
     AUTO_DETECT=true);
 
+SELECT '=== Loading Data into skills_dim ===' AS info;
 INSERT INTO skills_dim (skill_id, skills, type)
 SELECT skill_id, skills, type
 FROM read_csv('https://storage.googleapis.com/sql_de/skills_dim.csv', 
     AUTO_DETECT=true)
 WHERE skills IS NOT NULL;
 
+SELECT '=== Loading Data into job_postings_fact ===' AS info;
 INSERT INTO job_postings_fact (
     job_id, company_id, job_title_short, job_title, job_location, 
     job_via, job_schedule_type, job_work_from_home, search_location,
@@ -25,6 +28,7 @@ SELECT
 FROM read_csv('https://storage.googleapis.com/sql_de/job_postings_fact.csv', 
     AUTO_DETECT=true);
 
+SELECT '=== Loading Data into skills_job_dim ===' AS info;
 INSERT INTO skills_job_dim (skill_id, job_id)
 SELECT skill_id, job_id
 FROM read_csv('https://storage.googleapis.com/sql_de/skills_job_dim.csv', 
