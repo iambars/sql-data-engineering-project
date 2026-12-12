@@ -1,13 +1,24 @@
--- Step 1: Running this will create star schema tables (Data Warehouse)
 
--- Drop existing tables if they exist (for idempotency)
-DROP TABLE IF EXISTS skills_job_dim;
-DROP TABLE IF EXISTS job_postings_fact;
-DROP TABLE IF EXISTS skills_dim;
-DROP TABLE IF EXISTS company_dim;
+-- =====================================================
+-- STEP 1: CREATE DATA WAREHOUSE STRUCTURE
+-- =====================================================
 
--- Company Dim Table
-CREATE TABLE company_dim  (
+-- Full rebuild: remove existing schemas.
+DROP SCHEMA IF EXISTS raw CASCADE;
+DROP SCHEMA IF EXISTS staging CASCADE;
+DROP SCHEMA IF EXISTS warehouse CASCADE;
+
+-- Create schemas.
+CREATE SCHEMA raw;
+CREATE SCHEMA staging;
+CREATE SCHEMA warehouse;
+
+
+-- =====================================================
+-- 1. COMPANY DIMENSION
+-- =====================================================
+
+CREATE TABLE warehouse.company_dim (
     company_id INTEGER PRIMARY KEY,
     name VARCHAR NOT NULL,
     link VARCHAR,
@@ -15,41 +26,74 @@ CREATE TABLE company_dim  (
     thumbnail VARCHAR
 );
 
--- Skill Dimension Table
-CREATE TABLE skills_dim (
+
+-- =====================================================
+-- 2. SKILLS DIMENSION
+-- =====================================================
+
+CREATE TABLE warehouse.skills_dim (
     skill_id INTEGER PRIMARY KEY,
-    skills VARCHAR NOT NULL, 
+    skills VARCHAR NOT NULL,
     type VARCHAR
 );
 
--- Job Postings Fact Table
-CREATE TABLE job_postings_fact (
+
+-- =====================================================
+-- 3. JOB POSTINGS FACT
+-- =====================================================
+
+CREATE TABLE warehouse.job_postings_fact (
     job_id INTEGER PRIMARY KEY,
     company_id INTEGER,
+
     job_title_short VARCHAR,
     job_title VARCHAR,
+
     job_location VARCHAR,
     job_via VARCHAR,
     job_schedule_type VARCHAR,
+
     job_work_from_home BOOLEAN,
     search_location VARCHAR,
+
     job_posted_date TIMESTAMP,
+
     job_no_degree_mention BOOLEAN,
     job_health_insurance BOOLEAN,
+
     job_country VARCHAR,
+
     salary_rate VARCHAR,
     salary_year_avg DOUBLE,
     salary_hour_avg DOUBLE,
-    FOREIGN KEY (company_id) REFERENCES company_dim(company_id)
+
+    FOREIGN KEY (company_id)
+        REFERENCES warehouse.company_dim(company_id)
 );
 
--- Bridge Table between job_postings_fact and skills_dim
-CREATE TABLE skills_job_dim (
+
+-- =====================================================
+-- 4. JOB SKILLS BRIDGE
+-- =====================================================
+
+CREATE TABLE warehouse.job_skills_bridge (
     skill_id INTEGER,
     job_id INTEGER,
+
     PRIMARY KEY (skill_id, job_id),
-    FOREIGN KEY (skill_id) REFERENCES skills_dim(skill_id),
-    FOREIGN KEY (job_id) REFERENCES job_postings_fact(job_id)
+    FOREIGN KEY (skill_id)
+        REFERENCES warehouse.skills_dim(skill_id),
+    FOREIGN KEY (job_id)
+        REFERENCES warehouse.job_postings_fact(job_id)
 );
 
+
+-- =====================================================
+-- VERIFICATION
+-- =====================================================
+
 SHOW ALL TABLES;
+
+SELECT
+    'Warehouse structures created successfully'
+    AS status;
