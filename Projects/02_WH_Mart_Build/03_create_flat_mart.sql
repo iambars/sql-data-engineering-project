@@ -34,6 +34,8 @@ SELECT
       type := sd.type,
       name := sd.skills
     )
+  ) FILTER (
+    WHERE sd.skill_id IS NOT NULL
   ) AS skills_and_types
 FROM
   job_postings_fact AS jpf

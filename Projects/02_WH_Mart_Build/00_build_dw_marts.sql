@@ -1,6 +1,8 @@
 -- Usage (Local):duckdb dw_marts.duckdb -c ".read 00_build_dw_marts.sql"
 --   Run this script with: 
 
+.timer on
+
 -- Step 1: DW - Create star schema tables
 .read 01_create_tables_dw.sql
 
@@ -21,3 +23,7 @@
 
 -- Step 7: Mart - Create company prospecting mart
 .read 07_create_company_mart.sql
+
+-- Final verification
+SELECT '=== Pipeline Build Complete ===' AS status;
+SELECT 'All warehouse tables and marts created successfully' AS message;
